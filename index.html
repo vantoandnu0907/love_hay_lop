@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hỏi nhanh đáp thật</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#ffe3ee; --bg2:#ffb6d0; --bg3:#ff8fb8;
+  --ink:#7a1042; --ink-soft:#a8335f;
+  --card:rgba(255,255,255,.55); --card-edge:rgba(255,255,255,.85);
+  --btn1:#ff5f9e; --btn2:#e8307a; --btn-ink:#fff;
+  --shadow:rgba(232,48,122,.35);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg1:#3a0f26; --bg2:#5c1740; --bg3:#8a2260;
+    --ink:#ffe1ee; --ink-soft:#ffb3d1;
+    --card:rgba(255,255,255,.08); --card-edge:rgba(255,255,255,.2);
+    --shadow:rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg1:#3a0f26; --bg2:#5c1740; --bg3:#8a2260;
+  --ink:#ffe1ee; --ink-soft:#ffb3d1;
+  --card:rgba(255,255,255,.08); --card-edge:rgba(255,255,255,.2);
+  --shadow:rgba(0,0,0,.4);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;height:100%;overflow:hidden;
+  font-family:"Baloo 2","Segoe UI",system-ui,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg1)}
+
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.heart{
+  position:absolute;top:-10vh;
+  animation:fall linear forwards;
+  will-change:transform;
+  filter:drop-shadow(0 2px 4px rgba(232,48,122,.25));
+}
+@keyframes fall{
+  0%{transform:translate3d(0,0,0) rotate(0)}
+  50%{transform:translate3d(var(--sway),55vh,0) rotate(var(--rot))}
+  100%{transform:translate3d(calc(var(--sway) * -.6),115vh,0) rotate(calc(var(--rot) * -1))}
+}
+
+main{position:relative;z-index:2;height:100%;display:grid;place-items:center;padding:20px}
+.screen{
+  display:none;width:min(560px,100%);text-align:center;
+  padding:36px 24px 32px;border-radius:32px;
+  background:var(--card);border:1px solid var(--card-edge);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 20px 50px var(--shadow);
+}
+.screen.active{display:block;animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
+
+/* Tiêu đề chữ động */
+.title{
+  font-family:Pacifico,"Brush Script MT",cursive;
+  font-size:clamp(2.4rem,10vw,4rem);line-height:1.25;margin:0 0 6px;
+}
+.title span{
+  display:inline-block;
+  background:linear-gradient(90deg,#ff3d8b,#ff9ac1,#d6116a,#ff3d8b);
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:bounce 1.8s ease-in-out infinite, shimmer 4s linear infinite;
+  animation-delay:calc(var(--i) * .08s), 0s;
+}
+.title .sp{width:.3em}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px) scale(1.08)}}
+@keyframes shimmer{to{background-position:300% 0}}
+.sub{margin:0 0 26px;color:var(--ink-soft);font-size:1.1rem}
+
+h2{
+  font-family:Pacifico,"Brush Script MT",cursive;font-weight:400;
+  font-size:clamp(1.7rem,7vw,2.4rem);line-height:1.35;margin:0 0 8px;
+}
+.round{margin:0 0 22px;color:var(--ink-soft);min-height:1.5em}
+
+button{
+  font:inherit;font-weight:700;font-size:1.15rem;cursor:pointer;
+  border:0;border-radius:999px;padding:12px 30px;
+  color:var(--btn-ink);
+  background:linear-gradient(135deg,var(--btn1),var(--btn2));
+  box-shadow:0 8px 20px var(--shadow);
+  transition:transform .2s, box-shadow .2s;
+}
+button:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 12px 26px var(--shadow)}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.start{font-size:1.5rem;padding:14px 48px;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.1)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.options button{padding:14px 10px}
+.options .no{
+  background:var(--card);color:var(--ink);border:2px solid var(--btn2);box-shadow:none;
+}
+@media (max-width:420px){.options{grid-template-columns:1fr}}
+
+.big{font-size:4rem;display:block;margin-bottom:6px;animation:beat 1.2s ease-in-out infinite}
+
+@media (prefers-reduced-motion:reduce){
+  .title span,.start,.big{animation:none}
+  .screen.active{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="hearts" aria-hidden="true"></div>
+
+<main>
+  <!-- Màn 1: mở đầu -->
+  <section class="screen active" id="s-start">
+    <h1 class="title" id="title" aria-label="Hỏi nhanh đáp thật"></h1>
+    <p class="sub">Chỉ một câu hỏi thôi, trả lời thật lòng nhé</p>
+    <button class="start" id="btn-start">Bắt đầu</button>
+  </section>
+
+  <!-- Màn 2: câu hỏi -->
+  <section class="screen" id="s-ask">
+    <h2>Bạn có thích Tòn không?</h2>
+    <p class="round" id="round"></p>
+    <div class="options">
+      <button data-yes="1">Thích</button>
+      <button data-yes="1">Rất thích</button>
+      <button data-yes="1">Siêu thích</button>
+      <button class="no" data-yes="0">Không thích</button>
+    </div>
+  </section>
+
+  <!-- Màn 3: đồng ý -->
+  <section class="screen" id="s-yes">
+    <span class="big">💖</span>
+    <h2>Tòn cũng thích cậu lắm!</h2>
+    <p class="sub" style="margin:0 0 22px">Vậy là hai ta cùng một ý rồi đó</p>
+    <button id="btn-exit">Thoát</button>
+  </section>
+
+  <!-- Màn 4: từ chối -->
+  <section class="screen" id="s-why">
+    <span class="big">🥺</span>
+    <h2 id="why-q">Tại sao lại không thích tôi?</h2>
+    <p class="sub">Tôi cho bạn lựa chọn lại nè</p>
+    <button id="btn-retry">Chọn lại</button>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+
+  /* Chữ tiêu đề: tách từng ký tự để nhảy lần lượt */
+  var text = "Hỏi nhanh đáp thật", t = $("title"), i = 0;
+  text.split("").forEach(function(ch){
+    var s = document.createElement("span");
+    if(ch === " "){ s.className = "sp"; s.innerHTML = "&nbsp;"; }
+    else { s.textContent = ch; s.style.setProperty("--i", i++); }
+    s.setAttribute("aria-hidden","true");
+    t.appendChild(s);
+  });
+
+  /* Trái tim rơi chậm */
+  var layer = $("hearts"), glyphs = ["💗","💖","💕","❤️","💓","🩷"];
+  function drop(burst){
+    var h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    h.style.left = (Math.random()*100) + "vw";
+    h.style.fontSize = (14 + Math.random()*26) + "px";
+    h.style.setProperty("--sway", (Math.random()*80 - 40) + "px");
+    h.style.setProperty("--rot", (Math.random()*80 - 40) + "deg");
+    var dur = burst ? 5 + Math.random()*3 : 9 + Math.random()*7;
+    h.style.animationDuration = dur + "s";
+    layer.appendChild(h);
+    setTimeout(function(){ h.remove(); }, dur*1000 + 200);
+  }
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var tick = setInterval(function(){ if(!document.hidden) drop(false); }, reduce ? 1800 : 600);
+  for(var k=0;k<10;k++) setTimeout(function(){ drop(false); }, k*250);
+
+  /* Chuyển màn hình */
+  var screens = ["s-start","s-ask","s-yes","s-why"];
+  function show(id){
+    screens.forEach(function(s){ $(s).classList.toggle("active", s === id); });
+  }
+
+  var tries = 0;
+  var notes = [
+    "",
+    "Lần thứ 2 rồi đó, nghĩ kỹ nha",
+    "Lần thứ 3 rồi, Tòn vẫn đợi bạn",
+    "Tòn vẫn kiên nhẫn chờ câu trả lời đúng"
+  ];
+  function ask(){
+    $("round").textContent = tries === 0 ? "Chọn một đáp án nhé" : (notes[Math.min(tries, notes.length-1)]);
+    show("s-ask");
+  }
+
+  $("btn-start").addEventListener("click", ask);
+  $("btn-retry").addEventListener("click", ask);
+
+  /* Thoát: thử đóng tab, nếu trình duyệt không cho thì về màn đầu */
+  $("btn-exit").addEventListener("click", function(){
+    tries = 0;
+    try { window.close(); } catch(e) {}
+    show("s-start");
+  });
+
+  var whyQs = [
+    "Tại sao lại không thích tôi?",
+    "Tôi chưa đủ dễ thương hả?",
+    "Bạn bấm nhầm đúng không?",
+    "Tôi làm gì sai, nói tôi nghe đi?",
+    "Thật sự không thích luôn hả?",
+    "Hay là bạn đang ngại thôi?",
+    "Tôi buồn rồi nha, vì sao vậy?",
+    "Nghĩ lại một chút được không?"
+  ];
+
+  document.querySelectorAll("[data-yes]").forEach(function(b){
+    b.addEventListener("click", function(){
+      if(b.getAttribute("data-yes") === "1"){
+        show("s-yes");
+        for(var n=0;n<40;n++) setTimeout(function(){ drop(true); }, n*70);
+      } else {
+        $("why-q").textContent = whyQs[tries % whyQs.length];
+        tries++;
+        show("s-why");
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
